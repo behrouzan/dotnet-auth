@@ -1,6 +1,6 @@
 # Behrouzan.Auth
 
-`Behrouzan.Auth` is a .NET 8 library set for ASP.NET Core Identity applications. It currently provides permission checks and grants, password sign-in helpers, refresh-token persistence and rotation, and JWT access-token issuance. The three packages are prepared for the first preview release, `0.1.0-preview.1`; preview APIs may change before a stable release.
+`Behrouzan.Auth` provides permission checks and grants, password sign-in helpers, refresh-token persistence and rotation, and JWT access-token issuance for ASP.NET Core Identity applications. The published `0.1.0-preview.1` packages target .NET 8. This branch's source and sample target .NET 10 and have not been published; installing the preview packages does not install the .NET 10 build. Preview APIs may change before a stable release.
 
 | Project | Responsibility | Dependencies supplied by this repository |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ The repository also contains `samples/Sample.Api`, an executable reference for c
 
 ## Preview package installation
 
-The following commands target the packages prepared for `0.1.0-preview.1`. They become usable from nuget.org after that version is pushed; this repository does not claim that publication has already occurred.
+The following commands install the published .NET 8 `0.1.0-preview.1` packages from nuget.org. The unreleased .NET 10 source on this branch is available through the project references in the solution.
 
 ```shell
 dotnet add package Behrouzan.Auth --version 0.1.0-preview.1
