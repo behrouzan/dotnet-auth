@@ -1,6 +1,6 @@
 # Getting started
 
-This guide covers the packages prepared for the `0.1.0-preview.1` release. The commands below become usable from nuget.org after the preview is pushed; publication is not asserted here. The complete working source reference is [Sample.Api](../samples/Sample.Api/README.md).
+This guide covers the published `0.1.0-preview.1` packages, which target .NET 8. The commands below install those packages, not the unreleased .NET 10 source on this branch. The [Sample.Api](../samples/Sample.Api/README.md) uses project references and exercises the .NET 10 source.
 
 ## Install the preview packages
 
@@ -16,7 +16,7 @@ dotnet add package Behrouzan.Auth.EntityFrameworkCore --version 0.1.0-preview.1
 
 ## Prerequisites
 
-Use .NET 8, ASP.NET Core Identity, and an EF Core context derived from `IdentityDbContext<TUser, TRole, TKey>`. The EF integration's generic constraints require `TUser : IdentityUser<TKey>`, `TRole : IdentityRole<TKey>`, and `TKey : IEquatable<TKey>`.
+Use .NET 8 with the published preview packages, or .NET 10 when building the current source. Use ASP.NET Core Identity and an EF Core context derived from `IdentityDbContext<TUser, TRole, TKey>`. The EF integration's generic constraints require `TUser : IdentityUser<TKey>`, `TRole : IdentityRole<TKey>`, and `TKey : IEquatable<TKey>`.
 
 Configure the Behrouzan entities after the base Identity model:
 
