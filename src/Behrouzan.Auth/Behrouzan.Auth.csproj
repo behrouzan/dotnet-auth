@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>Behrouzan.Auth</PackageId>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0-preview.2</Version>
     <Authors>Behzad Behrouzan</Authors>
     <Description>Core permission and refresh-token abstractions and services for ASP.NET Core Identity applications.</Description>
     <RepositoryUrl>https://github.com/behrouzan/dotnet-auth</RepositoryUrl>
