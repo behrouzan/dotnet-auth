@@ -16,7 +16,7 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>Behrouzan.Auth.EntityFrameworkCore</PackageId>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0-preview.2</Version>
     <Authors>Behzad Behrouzan</Authors>
     <Description>Entity Framework Core storage and model configuration for Behrouzan.Auth permissions and refresh tokens.</Description>
     <RepositoryUrl>https://github.com/behrouzan/dotnet-auth</RepositoryUrl>

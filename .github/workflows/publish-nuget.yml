@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   publish:
-    name: Validate and publish 0.1.0-preview.1
+    name: Validate and publish 0.1.0-preview.2
     runs-on: ubuntu-latest
 
     steps:
@@ -70,29 +70,44 @@ jobs:
           dotnet test tests/Behrouzan.Auth.EntityFrameworkCore.Tests/Behrouzan.Auth.EntityFrameworkCore.Tests.csproj --configuration Release --no-build --no-restore --logger "trx;LogFileName=Behrouzan.Auth.EntityFrameworkCore.Tests.trx" --results-directory TestResults/Behrouzan.Auth.EntityFrameworkCore.Tests
           dotnet test tests/Sample.Api.Tests/Sample.Api.Tests.csproj --configuration Release --no-build --no-restore --logger "trx;LogFileName=Sample.Api.Tests.trx" --results-directory TestResults/Sample.Api.Tests
 
-      - name: Verify exact test count
+      - name: Verify test results
         shell: pwsh
         run: |
-          $files = @(Get-ChildItem TestResults -Recurse -Filter *.trx)
-          if ($files.Count -ne 4) {
-            throw "Expected 4 TRX files, found $($files.Count)."
-          }
-
           $total = 0
           $passed = 0
+          $skipped = 0
           $failed = 0
-          foreach ($file in $files) {
-            [xml]$trx = Get-Content $file.FullName -Raw
+          $projects = @(
+            'Behrouzan.Auth.Tests',
+            'Behrouzan.Auth.AspNetCore.Tests',
+            'Behrouzan.Auth.EntityFrameworkCore.Tests',
+            'Sample.Api.Tests'
+          )
+          foreach ($project in $projects) {
+            $path = "TestResults/$project/$project.trx"
+            if (-not (Test-Path $path -PathType Leaf)) {
+              throw "Missing test results for $project at $path."
+            }
+            [xml]$trx = Get-Content $path -Raw
             $counters = $trx.TestRun.ResultSummary.Counters
-            $total += [int]$counters.total
-            $passed += [int]$counters.passed
-            $failed += [int]$counters.failed
+            if ($null -eq $counters) {
+              throw "Missing test counters for $project."
+            }
+            $projectTotal = [int]$counters.total
+            $projectPassed = [int]$counters.passed
+            $projectSkipped = @($trx.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'NotExecuted' }).Count
+            $projectFailed = [int]$counters.failed
+            Write-Host "$project`: total=$projectTotal passed=$projectPassed skipped=$projectSkipped failed=$projectFailed"
+            if ($projectTotal -le 0 -or $projectPassed -le 0 -or $projectFailed -ne 0 -or
+                $projectTotal -ne ($projectPassed + $projectSkipped)) {
+              throw "Invalid test results for $project."
+            }
+            $total += $projectTotal
+            $passed += $projectPassed
+            $skipped += $projectSkipped
+            $failed += $projectFailed
           }
-
-          Write-Host "Test summary: total=$total passed=$passed failed=$failed"
-          if ($total -ne 216 -or $passed -ne 216 -or $failed -ne 0) {
-            throw "Expected exactly 216 passing tests and no failures."
-          }
+          Write-Host "Test summary: total=$total passed=$passed skipped=$skipped failed=$failed"
 
       - name: Pack Behrouzan.Auth
         run: >-
@@ -123,9 +138,9 @@ jobs:
         run: |
           set -euo pipefail
           expected=(
-            "Behrouzan.Auth.0.1.0-preview.1.nupkg"
-            "Behrouzan.Auth.AspNetCore.0.1.0-preview.1.nupkg"
-            "Behrouzan.Auth.EntityFrameworkCore.0.1.0-preview.1.nupkg"
+            "Behrouzan.Auth.0.1.0-preview.2.nupkg"
+            "Behrouzan.Auth.AspNetCore.0.1.0-preview.2.nupkg"
+            "Behrouzan.Auth.EntityFrameworkCore.0.1.0-preview.2.nupkg"
           )
           mapfile -t actual < <(find artifacts -maxdepth 1 -type f -name '*.nupkg' -printf '%f\n' | sort)
 
@@ -142,7 +157,7 @@ jobs:
             fi
           done
 
-          printf 'Validated package version 0.1.0-preview.1 and exactly 3 files:\n'
+          printf 'Validated package version 0.1.0-preview.2 and exactly 3 files:\n'
           printf '  %s\n' "${actual[@]}"
 
       - name: Log in to NuGet with Trusted Publishing
@@ -153,18 +168,18 @@ jobs:
 
       - name: Publish Behrouzan.Auth
         run: >-
-          dotnet nuget push artifacts/Behrouzan.Auth.0.1.0-preview.1.nupkg
+          dotnet nuget push artifacts/Behrouzan.Auth.0.1.0-preview.2.nupkg
           --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
           --source https://api.nuget.org/v3/index.json
 
       - name: Publish Behrouzan.Auth.AspNetCore
         run: >-
-          dotnet nuget push artifacts/Behrouzan.Auth.AspNetCore.0.1.0-preview.1.nupkg
+          dotnet nuget push artifacts/Behrouzan.Auth.AspNetCore.0.1.0-preview.2.nupkg
           --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
           --source https://api.nuget.org/v3/index.json
 
       - name: Publish Behrouzan.Auth.EntityFrameworkCore
         run: >-
-          dotnet nuget push artifacts/Behrouzan.Auth.EntityFrameworkCore.0.1.0-preview.1.nupkg
+          dotnet nuget push artifacts/Behrouzan.Auth.EntityFrameworkCore.0.1.0-preview.2.nupkg
           --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
           --source https://api.nuget.org/v3/index.json

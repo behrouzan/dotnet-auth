@@ -1,9 +1,9 @@
 # Behrouzan.Auth.AspNetCore
 
-Prepared for preview release `0.1.0-preview.1` under the MIT license:
+Prepared for the planned .NET 10 preview release `0.1.0-preview.2` under the MIT license:
 
 ```shell
-dotnet add package Behrouzan.Auth.AspNetCore --version 0.1.0-preview.1
+dotnet add package Behrouzan.Auth.AspNetCore --version 0.1.0-preview.2
 ```
 
 The command becomes usable from nuget.org after this version is published; this README does not assert that the push has already occurred. Installation brings `Behrouzan.Auth` as a package dependency, but its Core services and the ASP.NET Core integration still have separate registrations and configuration responsibilities described below.
